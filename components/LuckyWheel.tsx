@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -16,12 +17,16 @@ const prizes = [
 const THREE_DAYS = 3 * 24 * 60 * 60 * 1000;
 const STORAGE_KEY = "eldarwish_lucky_wheel_last_spin";
 
+const isLosingPrize = (prize: string) =>
+  prize === "حظ أوفر المرة الجاية";
+
 export default function LuckyWheel() {
   const [spinning, setSpinning] = useState(false);
   const [result, setResult] = useState("");
   const [rotation, setRotation] = useState(0);
   const [canSpin, setCanSpin] = useState(true);
   const [remainingTime, setRemainingTime] = useState("");
+  const [claimCode, setClaimCode] = useState("");
 
   useEffect(() => {
     const checkSpinStatus = () => {
@@ -78,13 +83,13 @@ export default function LuckyWheel() {
 
     setSpinning(true);
     setResult("");
+    setClaimCode("");
 
     const prizeIndex = Math.floor(
       Math.random() * prizes.length
     );
 
     const segmentAngle = 360 / prizes.length;
-
     const extraSpins = 5 + Math.floor(Math.random() * 3);
 
     const targetAngle =
@@ -96,20 +101,40 @@ export default function LuckyWheel() {
     setRotation((prev) => prev + targetAngle);
 
     setTimeout(() => {
-      setResult(prizes[prizeIndex]);
+      const selectedPrize = prizes[prizeIndex];
+
+      setResult(selectedPrize);
       setSpinning(false);
 
-      // تسجيل وقت اللفة
+      if (!isLosingPrize(selectedPrize)) {
+        const newClaimCode =
+          "DRW-" +
+          Date.now().toString(36).toUpperCase() +
+          "-" +
+          Math.random().toString(36).substring(2, 6).toUpperCase();
+
+        setClaimCode(newClaimCode);
+      }
+
       localStorage.setItem(
         STORAGE_KEY,
         Date.now().toString()
       );
 
       setCanSpin(false);
-
       setRemainingTime("3 أيام");
     }, 5000);
   };
+
+  const whatsappMessage = encodeURIComponent(
+    `السلام عليكم، أنا فزت من عجلة الحظ في موقع عطارة الدرويش.\n\n` +
+    `الجائزة: ${result}\n` +
+    `رقم متابعة الجائزة: ${claimCode}\n\n` +
+    `برجاء تأكيد استلام الجائزة وطريقة استخدامها.`
+  );
+
+  const whatsappLink =
+    `https://wa.me/201553939342?text=${whatsappMessage}`;
 
   return (
     <section
@@ -197,12 +222,10 @@ export default function LuckyWheel() {
                 position: "absolute",
                 width: "2px",
                 height: "50%",
-                background:
-                  "rgba(255,255,255,.65)",
+                background: "rgba(255,255,255,.65)",
                 left: "50%",
                 top: 0,
-                transformOrigin:
-                  "bottom center",
+                transformOrigin: "bottom center",
                 transform: `rotate(${index * 45}deg)`,
               }}
             />
@@ -220,16 +243,14 @@ export default function LuckyWheel() {
               border: "5px solid #f5dfad",
               left: "50%",
               top: "50%",
-              transform:
-                "translate(-50%,-50%)",
+              transform: "translate(-50%,-50%)",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
               color: "#fff8e8",
               fontWeight: 900,
               fontSize: "18px",
-              boxShadow:
-                "0 3px 10px rgba(0,0,0,.3)",
+              boxShadow: "0 3px 10px rgba(0,0,0,.3)",
             }}
           >
             الدرويش
@@ -247,8 +268,7 @@ export default function LuckyWheel() {
             borderRadius: "18px",
             background: "#fff",
             border: "2px solid #c49a52",
-            boxShadow:
-              "0 8px 25px rgba(80,50,20,.15)",
+            boxShadow: "0 8px 25px rgba(80,50,20,.15)",
           }}
         >
           <div
@@ -259,7 +279,9 @@ export default function LuckyWheel() {
               marginBottom: "7px",
             }}
           >
-            🎉 مبروك! جائزتك هي
+            {isLosingPrize(result)
+              ? "🍀 حظ أوفر في المرة القادمة"
+              : "🎉 مبروك! جائزتك هي"}
           </div>
 
           <div
@@ -271,6 +293,74 @@ export default function LuckyWheel() {
           >
             {result}
           </div>
+
+          {/* رقم متابعة الجائزة */}
+          {!isLosingPrize(result) && (
+            <>
+              <div
+                style={{
+                  margin: "18px auto 12px",
+                  padding: "12px",
+                  borderRadius: "12px",
+                  background: "#f8f0df",
+                  color: "#795548",
+                  fontWeight: 700,
+                }}
+              >
+                رقم متابعة جائزتك
+                <div
+                  style={{
+                    marginTop: "6px",
+                    color: "#8b632d",
+                    fontSize: "19px",
+                    fontWeight: 900,
+                    direction: "ltr",
+                  }}
+                >
+                  {claimCode}
+                </div>
+              </div>
+
+              <p
+                style={{
+                  color: "#795548",
+                  fontSize: "14px",
+                  lineHeight: 1.8,
+                  margin: "12px 0",
+                }}
+              >
+                اضغط على الزر التالي لإرسال بيانات جائزتك
+                إلى عطارة الدرويش عبر واتساب وتأكيد استلامها.
+              </p>
+
+              <a
+                href={whatsappLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: "9px",
+                  width: "100%",
+                  boxSizing: "border-box",
+                  marginTop: "16px",
+                  padding: "15px 12px",
+                  borderRadius: "14px",
+                  background:
+                    "linear-gradient(135deg,#25D366,#128C7E)",
+                  color: "#fff",
+                  fontSize: "17px",
+                  fontWeight: 900,
+                  textDecoration: "none",
+                  boxShadow: "0 5px 15px rgba(18,140,126,.25)",
+                }}
+              >
+                <span style={{ fontSize: "22px" }}>☏</span>
+                استلم جائزتك عبر واتساب
+              </a>
+            </>
+          )}
         </div>
       )}
 
@@ -291,11 +381,8 @@ export default function LuckyWheel() {
           fontSize: "18px",
           fontWeight: 900,
           cursor:
-            spinning || !canSpin
-              ? "not-allowed"
-              : "pointer",
-          boxShadow:
-            "0 5px 15px rgba(80,20,10,.25)",
+            spinning || !canSpin ? "not-allowed" : "pointer",
+          boxShadow: "0 5px 15px rgba(80,20,10,.25)",
         }}
       >
         {spinning
@@ -317,8 +404,7 @@ export default function LuckyWheel() {
             color: "#795548",
             fontWeight: 700,
             fontSize: "14px",
-            border:
-              "1px solid rgba(139,98,45,.25)",
+            border: "1px solid rgba(139,98,45,.25)",
           }}
         >
           🎡 تقدر تلف العجلة مرة تانية بعد:
@@ -343,13 +429,10 @@ export default function LuckyWheel() {
           margin: "55px auto 0",
           padding: "32px 22px",
           borderRadius: "24px",
-          background:
-            "linear-gradient(135deg,#3f2918,#6d4824)",
+          background: "linear-gradient(135deg,#3f2918,#6d4824)",
           color: "#fff8e8",
-          boxShadow:
-            "0 12px 35px rgba(60,35,15,.25)",
-          border:
-            "1px solid rgba(220,185,115,.5)",
+          boxShadow: "0 12px 35px rgba(60,35,15,.25)",
+          border: "1px solid rgba(220,185,115,.5)",
         }}
       >
         <div
@@ -406,10 +489,8 @@ export default function LuckyWheel() {
               style={{
                 padding: "15px 10px",
                 borderRadius: "14px",
-                background:
-                  "rgba(255,255,255,.08)",
-                border:
-                  "1px solid rgba(220,185,115,.25)",
+                background: "rgba(255,255,255,.08)",
+                border: "1px solid rgba(220,185,115,.25)",
                 color: "#fff4d8",
                 fontWeight: 700,
               }}
@@ -424,8 +505,7 @@ export default function LuckyWheel() {
             display: "inline-block",
             padding: "13px 30px",
             borderRadius: "30px",
-            background:
-              "linear-gradient(135deg,#d8b36a,#a97a32)",
+            background: "linear-gradient(135deg,#d8b36a,#a97a32)",
             color: "#3e2613",
             fontSize: "19px",
             fontWeight: 900,
@@ -436,4 +516,4 @@ export default function LuckyWheel() {
       </div>
     </section>
   );
-            }
+}
