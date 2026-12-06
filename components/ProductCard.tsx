@@ -8,7 +8,7 @@ type Props = {
 export default function ProductCard({ product }: Props) {
   return (
     <Link
-      href={`/products/${product.slug}`}
+      href={"/products/" + product.slug}
       className="group block overflow-hidden rounded-3xl border border-amber-100 bg-white shadow-sm transition-all duration-300 hover:-translate-y-2 hover:shadow-xl"
     >
       <div className="relative aspect-square overflow-hidden bg-stone-50">
@@ -19,6 +19,12 @@ export default function ProductCard({ product }: Props) {
         />
 
         <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/20 to-transparent" />
+
+        {!product.inStock && (
+          <span className="absolute right-3 top-3 rounded-full bg-stone-900/80 px-3 py-1 text-xs font-bold text-white">
+            غير متوفر
+          </span>
+        )}
       </div>
 
       <div className="min-h-[92px] px-4 py-5 text-center">
@@ -26,8 +32,12 @@ export default function ProductCard({ product }: Props) {
           {product.name}
         </h3>
 
-        <p className="mt-1 text-sm text-stone-400">
-          اضغط لمعرفة السعر والطلب
+        <p className="mt-2 flex items-baseline justify-center gap-1">
+          <span className="text-xl font-extrabold text-amber-700">
+            {product.price}
+          </span>
+          <span className="text-sm font-bold text-amber-700">ج.م</span>
+          <span className="text-xs text-stone-400">/ {product.unit}</span>
         </p>
       </div>
     </Link>
